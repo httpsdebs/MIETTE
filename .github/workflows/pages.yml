@@ -1,0 +1,77 @@
+name: MIETTE Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: miette-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: TypeScript, Vite e testes de integração
+        run: npm test
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Conferir o HTML público
+        run: |
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --max-time 15 https://httpsdebs.github.io/MIETTE/ > "$RUNNER_TEMP/miette.html" && grep -q 'id="historia"' "$RUNNER_TEMP/miette.html"; then
+              grep -E '<title>|/MIETTE/assets/' "$RUNNER_TEMP/miette.html"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Validar desktop e celular emulados
+        run: npm run browser -- --pages
+        env:
+          CHROME_CHANNEL: chrome
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-miette
+          path: docs/navegador
+          retention-days: 7
