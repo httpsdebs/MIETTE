@@ -22,7 +22,7 @@ try {
     [844, 390],
     [390, 844, true],
   ]) {
-    if (live && ![390, 1440].includes(width)) continue
+    const layoutOnly = live && ![390, 1440].includes(width)
     const page = await browser.newPage({
       viewport: { width, height },
       isMobile: width < 800,
@@ -48,7 +48,11 @@ try {
       }
     })
     const result = await page.goto(url)
-    if (live) assert.equal(result.status(), 200)
+    if (live) {
+      assert.equal(result.status(), 200)
+      assert.equal(page.url(), url)
+      console.log('HTTP', result.status(), page.url(), width, height)
+    }
     await page.waitForSelector('.mi-crown')
     await page.evaluate(() =>
       Promise.all(
@@ -95,6 +99,12 @@ try {
       await seek(p)
       await shot('cena-' + 100 * p)
     }
+    if (layoutOnly) {
+      assert.deepEqual(issues, [])
+      await page.close()
+      console.log(width, height, 'enquadramento ok')
+      continue
+    }
     await page.keyboard.press('ArrowRight')
     await page.waitForTimeout(700)
     assert.equal(await q('.mi-garden').getAttribute('data-taste'), 'limao')
@@ -108,6 +118,7 @@ try {
     await shot('volta')
     await click('[data-flavor="pistache"]')
     assert.equal(await q('#produto').textContent(), 'Pistache')
+    await shot('catalogo')
     await page.keyboard.press('Escape')
     await seek(0)
     await page.waitForTimeout(220)
@@ -123,6 +134,10 @@ try {
       if (i === 3)
         assert.equal(await page.locator('.mb-progress .filled').count(), 4)
     }
+    await q('.mb-build').evaluate((el) =>
+      el.scrollIntoView({ behavior: 'instant' }),
+    )
+    await shot('montagem')
     await click('[data-slot="1"]')
     await click('[data-slot="0"]')
     assert.equal(await q('[data-slot="0"]').getAttribute('data-f'), '1')

@@ -2,6 +2,8 @@
 
 ## Publicação
 
+O [workflow MIETTE Pages](https://github.com/httpsdebs/MIETTE/actions/workflows/pages.yml) roda em cada push para main. Ele confere o TypeScript, gera a loja com Vite, executa os testes, publica dist no Pages e verifica o endereço público no Chrome com capturas. O artefato capturas-miette guarda as imagens por sete dias.
+
 A fonte do site fica em web/index.html e src. O build para https://httpsdebs.github.io/MIETTE/ cria dist e atualiza index.html e assets na raiz para a publicação por branch. Ao preparar uma atualização, rode `npm test` e inclua os arquivos gerados da raiz. O teste `npm run browser -- --pages` abre só o endereço público do projeto.
 
 ## Avaliar localmente

@@ -33,12 +33,24 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
+      - name: Aguardar publicação nativa se a origem por branch estiver ativa
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..40}; do
+            active=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=dynamic" --jq '[.workflow_runs[] | select(.name=="pages build and deployment" and .status!="completed")] | length')
+            if [ "$active" = "0" ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - id: pages
         uses: actions/deploy-pages@v4
 
@@ -69,6 +81,9 @@ jobs:
         run: npm run browser -- --pages
         env:
           CHROME_CHANNEL: chrome
+      - name: Pranchas de revisão visual
+        if: always() && contains(github.event.head_commit.message, '[visual]')
+        run: node scripts/contact.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
