@@ -1,0 +1,12 @@
+:root {
+  --ivory: #faf6ef;
+  --ballet: #ebcbc9;
+  --pistache: #b8c3a5;
+  --butter: #f2dea6;
+  --ganache: #492e29;
+  --gold: #c5a36a;
+  --green: #152c14;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: Manrope, Arial, sans-serif;
+  --header: clamp(66px, 7vw, 98px);
+}

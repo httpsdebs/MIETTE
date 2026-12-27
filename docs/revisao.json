@@ -1,0 +1,53 @@
+{
+  "criterios": {
+    "originalidade": {
+      "nota": null,
+      "max": 15,
+      "evidencia": ""
+    },
+    "arte": {
+      "nota": null,
+      "max": 15,
+      "evidencia": "docs/provas/recortes.png"
+    },
+    "movimento": {
+      "nota": null,
+      "max": 15,
+      "evidencia": "docs/provas/ida-volta.webp e transicao.png em CPU"
+    },
+    "interacao": {
+      "nota": null,
+      "max": 10,
+      "evidencia": "tests/experience.test.mjs • DOM simulado"
+    },
+    "composicao": {
+      "nota": null,
+      "max": 10,
+      "evidencia": "docs/provas/390.jpg e 1440.jpg"
+    },
+    "funcionalidade": {
+      "nota": null,
+      "max": 10,
+      "evidencia": "tests/box.mjs e tests/experience.test.mjs"
+    },
+    "responsividade": {
+      "nota": null,
+      "max": 10,
+      "evidencia": "Cinco tiras em docs/provas e testes de poses em seis tamanhos"
+    },
+    "desempenho": {
+      "nota": null,
+      "max": 10,
+      "evidencia": ""
+    },
+    "acessibilidade": {
+      "nota": null,
+      "max": 5,
+      "evidencia": "Teclado e movimento reduzido em eventos simulados"
+    }
+  },
+  "bloqueios": [
+    "Navegador não iniciou no ambiente restrito. Revisão de layout, gestos, FPS e acessibilidade pendente."
+  ],
+  "revisaoHumana": false
+}

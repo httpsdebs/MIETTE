@@ -1,0 +1,24 @@
+{
+  "name": "miette",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/pages.mjs",
+    "typecheck": "tsc --noEmit",
+    "offline": "npm run build && node scripts/offline.mjs",
+    "test": "npm run offline && node tests/box.mjs && node tests/experience.test.mjs",
+    "browser": "node tests/browser.mjs",
+    "proofs": "node scripts/poses.mjs && node scripts/box-proof.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/cormorant-garamond": "6.0.0",
+    "@fontsource/manrope": "6.0.0",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "sharp": "0.35.6",
+    "typescript": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
+    "vite": "6.4.6",
+    "esbuild": "0.25.12"
+  }
+}

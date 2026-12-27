@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MIETTE · Maison de Macarons</title>
+<meta name="description" content="Descubra seis sabores de macarons e monte uma caixa Ballet ou Jardin com fita e cartão. Uma demonstração da Maison MIETTE.">
+<meta name="theme-color" content="#FAF6EF">
+<link rel="icon" href="/art/m.svg">
+<link rel="preload" href="/art/scene-crown.webp" as="image" fetchpriority="high">
+<link rel="preload" href="/art/scene-heart.webp" as="image" fetchpriority="high">
+<link rel="preload" href="/art/scene-base.webp" as="image" fetchpriority="high">
+</head>
+<body>
+<a href="#caixa" class="skip">Pular para a montagem</a>
+<header id="cabecalho">
+ <a class="flavors-link" href="#sabores">Sabores</a>
+ <button class="hamb" aria-label="Abrir menu" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 30 24" width="27" height="23" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 4h28M1 12h28M1 20h28"/></svg></button>
+ <a class="wordmark" href="#historia" aria-label="MIETTE · Início"><img src="/art/logo.svg" width="660" height="176" alt="Miette — Maison de Macarons"></a>
+ <button id="sacola" aria-haspopup="dialog" aria-label="Sacola, 0 caixas"><svg width="28" height="32" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" aria-hidden="true"><path d="M5.4 10H24.6L28 30Q28 32 26 32H4Q2 32 2 30Z M10 13V8Q10 2 15 2Q20 2 20 8V13"/></svg><span>Sacola</span><b>0</b></button>
+</header>
+<main>
+ <section id="historia" aria-label="Uma manhã na MIETTE"></section>
+ <section id="sabores" aria-labelledby="titulo-sabores">
+  <h2 id="titulo-sabores" tabindex="-1">Os sabores</h2>
+  <div class="display"></div>
+ </section>
+ <section id="caixa" aria-label="Monte sua caixa"></section>
+</main>
+<footer class="signature">
+ <a href="#historia" aria-label="MIETTE · Voltar ao início"><img loading="lazy" class="mimi" src="/art/mimi.webp" width="384" height="318" alt=""><img src="/art/logo.svg" width="660" height="176" alt="Miette"></a>
+ <p>Maison de Macarons · Demonstração sem pagamento ou envio</p>
+</footer>
+<dialog id="menu" class="sheet" aria-label="Menu">
+ <button class="shut" aria-label="Fechar menu" autofocus>×</button>
+ <nav><a href="#historia">Início</a><a href="#sabores">Os sabores</a><button class="assemble">Monte sua caixa</button><button class="shopping">Sacola</button></nav>
+</dialog>
+<dialog id="detail" class="sheet" aria-labelledby="produto">
+ <button class="shut" aria-label="Fechar detalhes" autofocus>×</button>
+ <div class="detail-image"><img alt="" width="198" height="178"></div>
+ <h2 id="produto"></h2>
+ <p class="description"></p>
+ <button class="include">Adicionar à caixa</button>
+ <button class="discover">Explorar este sabor <span aria-hidden="true">→</span></button>
+</dialog>
+<div id="bite" aria-hidden="true" hidden><i></i></div>
+<noscript>Ative o JavaScript para explorar os sabores e montar a caixa.</noscript>
+<script type="module" src="./entry.ts"></script>
+</body>
+</html>
