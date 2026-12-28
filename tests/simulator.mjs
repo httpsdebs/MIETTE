@@ -149,10 +149,10 @@ export function simulate({
       return this.attrs.id === 'cabecalho' ? topBar : h
     }
     get offsetHeight() {
-      return this.attrs.id === 'historia' ? h * (reduced ? 2 : 3.2) : h
+      return this.attrs.id === 'historia' ? h * (reduced ? 3 : 4.2) : h
     }
     getBoundingClientRect() {
-      let top = (this.attrs.id === 'sabores' ? h * 3.2 : 0) - ctx.scrollY
+      let top = (this.attrs.id === 'sabores' ? h * 4.2 : 0) - ctx.scrollY
       if (this.matches('.mi-controls')) top = 0
       return {
         top,
@@ -250,7 +250,7 @@ export function simulate({
     store,
     click: (s) => q(s).click(),
     seek: (p) => {
-      ctx.scrollTo({ top: p * 2.2 * h })
+      ctx.scrollTo({ top: p * (document.querySelector('#historia').offsetHeight - h) })
       tick()
     },
   }

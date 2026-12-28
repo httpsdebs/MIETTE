@@ -4,7 +4,7 @@
   initial-value: #d5dbad;
 }
 #historia {
-  height: 320svh;
+  height: 420svh;
   position: relative;
   background: #ecd4c2;
   color: var(--ganache);
@@ -519,4 +519,375 @@
   top: -7.54717%;
   width: 100%;
   height: auto;
+}
+
+/* Editorial MIETTE: cada doce ocupa sua própria camada, não um recorte
+   da torre inteira. Sombra de contato discreta e sem filtros no sabor. */
+.mi-stage :is(.mi-stack-low,.mi-stack-mid,.mi-stack-top) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 256px;
+  transform-origin: center;
+}
+.mi-stage .mi-base { z-index: 0; filter: drop-shadow(2px 5px 4px #64463230); }
+.mi-stage .mi-stack-low { z-index: 1; }
+.mi-stage .mi-stack-mid { z-index: 2; }
+.mi-stage .mi-heart { z-index: 3; }
+.mi-stage .mi-crown { z-index: 4; }
+.mi-stage .mi-stack-top { z-index: 5; }
+.mi-stage :is(.mi-stack-low,.mi-stack-mid,.mi-heart,.mi-crown,.mi-stack-top) {
+  filter: drop-shadow(0 2px 1.5px #4b2c1642);
+}
+.mi-stage .mi-bow { z-index: 6; }
+.mi-stage .mi-intro { z-index: 7; }
+.mi-stage .mi-foot { z-index: 1; }
+.mi-stage .mi-cream { z-index: 2; filter: none; }
+.mi-stage .mi-lid { z-index: 3; }
+.mi-stage .mi-assembled { z-index: 4; }
+.mi-stage .mi-food :is(.mi-nut,.mi-chip,.mi-crumb) { z-index: 5; filter: none; }
+.mi-stage .mi-bg {
+  background: radial-gradient(ellipse at 63% 53%,color-mix(in srgb,var(--wash),white 58%),color-mix(in srgb,var(--wash),#f5efe8 23%) 52%,color-mix(in srgb,var(--wash),#78634e 22%));
+}
+.mi-stage .mi-bg .mi-light { opacity: .45; }
+/* Os ingredientes ilustram o sabor sem competir com o produto. */
+.mi-stage .mi-jasmine,.mi-stage .mi-flower { width: min(13vw,24svh); opacity: .58; }
+.mi-stage .mi-accents :is(.mi-cacao,.mi-zest,.mi-vanilla,.mi-lavender) {
+  width: min(16vw,28svh);
+  left: 1%;
+  bottom: 3%;
+}
+.mi-stage .mi-accents .mi-berry,.mi-stage .mi-accents .mi-blue { width: 7%; }
+.mi-stage.mi-small :is(.mi-jasmine,.mi-flower) { width: 23%; opacity: .48; }
+.mi-stage.mi-small .mi-accents :is(.mi-cacao,.mi-zest,.mi-vanilla,.mi-lavender) {
+  width: 20%;
+  bottom: 12%;
+}
+.mi-stage.mi-small .mi-accents :is(.mi-berry,.mi-blue) { width: 12%; bottom: 13%; }
+
+/* Atelier: direção fotográfica única, luz natural e foco no doce.
+   O retrato macro é uma tomada completa do produto, não um recorte. */
+.mi-stage .mi-cover {
+  background: #eae1d8;
+}
+.mi-stage .mi-sun .mi-light {
+  opacity: 1;
+  object-position: 58% 50%;
+}
+.mi-stage .mi-sun { animation: none; }
+.mi-stage .mi-table { opacity: 0; }
+.mi-stage .mi-curtain { opacity: .24; }
+.mi-stage .mi-shadow { filter: blur(22px); }
+.mi-stage .mi-bg {
+  background: #eee7df;
+}
+.mi-stage .mi-bg :is(.mi-light,.mi-jasmine,.mi-flower,.mi-accents) {
+  visibility: hidden;
+}
+.mi-stage .mi-garden { color: var(--ganache); }
+.mi-stage .mi-macro {
+  position: absolute;
+  top: var(--header);
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: #eee7df;
+  z-index: 6;
+}
+.mi-stage .mi-macro-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 54%;
+  transform-origin: center;
+}
+.mi-stage .mi-controls { z-index: 7; }
+.mi-stage .mi-title {
+  left: 55%;
+  width: 36%;
+  text-align: left;
+}
+.mi-stage .mi-title h2 {
+  font-size: min(7.15vw, calc(var(--room) * .18));
+  line-height: .89;
+  white-space: normal;
+}
+.mi-stage .mi-tasting {
+  margin: clamp(12px,2.4vw,28px) 0 0;
+  max-width: 29rem;
+  font: 500 clamp(15px,1.25vw,19px)/1.6 var(--sans);
+  color: #634a42;
+}
+.mi-stage .mi-title .mi-build {
+  font-size: clamp(20px, 2vw, 29px);
+  margin-top: min(2.3vw, 4svh);
+}
+.mi-stage .mi-arrow { z-index: 8; background: #faf6efed; }
+.mi-stage .mi-strip { bottom: 3%; left: 73%; }
+.mi-stage .mi-strip button { border-radius: 0; }
+.mi-stage.mi-small .mi-sun .mi-light { object-position: 66% 50%; }
+.mi-stage.mi-small .mi-macro {
+  top: calc(var(--header) + var(--room)*.21);
+  bottom: calc(var(--room)*.245);
+  left: 0;
+  width: 100%;
+}
+.mi-stage.mi-small .mi-macro-image { object-fit: contain; }
+.mi-stage.mi-small .mi-title {
+  left: 0;
+  top: calc(var(--header) + var(--room)*.034);
+  bottom: 12%;
+  width: 100%;
+  text-align: center;
+}
+.mi-stage.mi-small .mi-title h2 {
+  padding: 0 10px;
+  font-size: min(15vw, calc(var(--room)*.083));
+  line-height: .88;
+}
+.mi-stage.mi-small .mi-tasting { display: none; }
+.mi-stage.mi-small .mi-title .mi-build { margin: 0; }
+.mi-stage.mi-small .mi-strip {
+  background: #f7f1e8;
+  left: 0;
+  bottom: 0;
+  border-radius: 0;
+}
+.mi-stage.mi-small .mi-arrow {
+  top: calc(var(--header) + var(--room)*.49);
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .mi-stage .mi-tasting { display: none; }
+  .mi-stage .mi-title { top: calc(var(--header) + var(--room)*.40); }
+  .mi-stage .mi-strip { bottom: 0; }
+  .mi-stage .mi-title .mi-build { margin-top: 2svh; }
+}
+.mi-stage .mi-contact {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 256px;
+  height: 44px;
+  transform-origin: center;
+  background: radial-gradient(ellipse at center,#6f513660 0%,#6f51362b 39%,transparent 72%);
+  pointer-events: none;
+}
+/* Torre e pedestal capturados juntos. Nada de sobrepor fotografias individuais. */
+.mi-stage .mi-tower {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 256px;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  transform-origin: center;
+  z-index: 3;
+}
+.mi-stage .mi-base { z-index: 1; }
+.mi-stage .mi-stack-low { z-index: 2; }
+.mi-stage .mi-stack-mid { z-index: 3; }
+.mi-stage .mi-heart { z-index: 4; }
+.mi-stage .mi-crown { z-index: 5; }
+.mi-stage .mi-stack-top { z-index: 6; }
+.mi-stage .mi-bow { z-index: 7; }
+.mi-stage .mi-intro { z-index: 8; }
+.mi-stage .mi-food-ground {
+  position: absolute;
+  width: 256px;
+  height: 42px;
+  left: 0;
+  top: 0;
+  background: radial-gradient(ellipse at center,#65452c60, #65452c20 45%,transparent 73%);
+  pointer-events: none;
+  transform-origin: center;
+}
+.mi-stage .mi-lid { z-index: 3; }
+.mi-stage .mi-foot { z-index: 2; }
+
+/* Cena de preparação: plano fixo, apenas o gesto muda. */
+.mi-stage .mi-prep {
+  position: absolute;
+  inset: 0;
+  padding: var(--header) 7% 0;
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  align-items: center;
+  justify-items: center;
+  gap: 5%;
+  background: #eae3da;
+  z-index: 9;
+  opacity: 0;
+  pointer-events: none;
+}
+.mi-stage .mi-prep-copy {
+  width: 100%;
+  color: var(--ganache);
+  align-self: center;
+}
+.mi-stage .mi-prep-copy h2 {
+  font-size: min(6.4vw, calc(var(--room)*.14));
+  line-height: .93;
+  white-space: normal;
+  font-style: normal;
+}
+.mi-stage .mi-prep-copy p {
+  font: 500 clamp(15px,1.25vw,18px)/1.6 var(--sans);
+  max-width: 24rem;
+  margin-top: 20px;
+}
+.mi-stage .mi-prep-photo {
+  width: min(100%, 66svh, 620px);
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  background: #e9e3db;
+  isolation: isolate;
+}
+.mi-stage .mi-prep-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.mi-stage .mi-prep-photo .mi-prep-part { transition: none; }
+.mi-stage.mi-small .mi-prep {
+  grid-template-columns: 1fr;
+  grid-template-rows: min-content minmax(0,1fr);
+  gap: 0;
+  padding: calc(var(--header) + 2.1svh) 0 4svh;
+}
+.mi-stage.mi-small .mi-prep-copy {
+  text-align: center;
+  padding: 0 4%;
+}
+.mi-stage.mi-small .mi-prep-copy h2 {
+  font-size: min(13vw, calc(var(--room)*.077));
+}
+.mi-stage.mi-small .mi-prep-copy p {
+  margin: 12px auto 0;
+  font-size: 14px;
+}
+.mi-stage.mi-small .mi-prep-photo { width: min(100%, 64svh, 540px); }
+@media (max-height: 530px) and (orientation: landscape) {
+  .mi-stage .mi-prep-photo { width: min(100%,65svh); }
+  .mi-stage .mi-prep-copy p { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #historia .mi-stage .mi-prep {
+    position: relative;
+    inset: auto;
+    min-height: 100svh;
+    opacity: 1;
+    isolation:isolate;
+  }
+}
+/* Matiz e bordas seguem os pixels que efetivamente mudaram. Nenhum quadro
+   substitui a casquinha estacionária ou sua sombra. */
+.mi-stage .mi-prep-photo .mi-prep-part {
+  -webkit-mask-image: var(--matte);
+  mask-image: var(--matte);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  mask-mode: alpha;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.mi-stage .mi-prep-photo { width: min(100%, 61svh, 550px); }
+.mi-stage.mi-small .mi-prep-photo { width: min(100%,64svh,540px); }
+
+/* Natureza-morta editorial: uma única foto, com o texto independente.
+   As cor e luz do fundo continuam a imagem acima do enquadramento.
+   A mesma tomada é reenquadrada para celular, sem gerar outro doce. */
+.mi-stage .mi-cover {
+  background: linear-gradient(112deg, #eee4d8 0%, #ded2c4 53%, #cdbfb1 100%);
+  overflow:hidden;
+}
+.mi-stage .mi-editorial {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.mi-stage .mi-editorial-image {
+  position:absolute;
+  display:block;
+  right:0;
+  bottom:0;
+  width:100%;
+  height:auto;
+  aspect-ratio:1672/941;
+  transform-origin:67% 67%;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 17%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 17%);
+  /* A fotografia não recebe zoom durante a rolagem. */
+}
+.mi-stage .mi-header-measure { position:absolute; top:var(--header); width:0; height:0; }
+.mi-stage .mi-intro {
+  left:4.4%;
+  top:calc(var(--header) + var(--room)*.39);
+  width:38%;
+}
+.mi-stage .mi-intro h1 {
+  font-size:min(5.55vw,calc(var(--room)*.163));
+  line-height:.99;
+  letter-spacing:-.052em;
+}
+.mi-stage .mi-intro .mi-build {
+  background:#e7d9cba0;
+  border:1px solid var(--ganache);
+  color:var(--ganache);
+  box-shadow:none;
+  margin-top:min(3.2vw,5svh);
+  border-radius:1px;
+  font-size:clamp(19px,2.1vw,33px);
+}
+.mi-stage .mi-intro .mi-build:hover,
+.mi-stage .mi-intro .mi-build:focus-visible {
+  background:var(--ganache);
+  color:var(--ivory);
+}
+.mi-stage.mi-small .mi-editorial {
+  top:calc(var(--header) + var(--room)*.20);
+  bottom:0;
+}
+.mi-stage.mi-small .mi-editorial-image {
+  width:166%;
+  right:0;
+  bottom:calc(var(--room)*.235);
+  transform-origin:72% 69%;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 21%,#000 86%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 21%,#000 86%,transparent 100%);
+}
+.mi-stage.mi-small .mi-intro {
+  top:calc(var(--header) + var(--room)*.060);
+  left:0;
+  width:100%;
+  bottom:max(calc(var(--room)*.135),env(safe-area-inset-bottom));
+  translate:none;
+}
+.mi-stage.mi-small .mi-intro h1 {
+  font-size:min(13.6vw,calc(var(--room)*.084));
+  line-height:.94;
+}
+.mi-stage.mi-small .mi-intro .mi-build {
+  margin:0;
+  width:min(86%,380px);
+  font-size:clamp(20px,3.15svh,28px);
+}
+/* Celulares de pouca altura: mantém o CTA ao alcance sem sobrepor a foto. */
+@media (max-height:640px) and (orientation:portrait) {
+  .mi-stage.mi-small .mi-editorial-image {width:166%;bottom:calc(var(--room)*.18);}
+  .mi-stage.mi-small .mi-intro {top:calc(var(--header) + var(--room)*.025);bottom:max(calc(var(--room)*.07),env(safe-area-inset-bottom));}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .mi-stage .mi-intro {top:calc(var(--header) + var(--room)*.39);}
+  .mi-stage .mi-intro h1 {font-size:min(5.55vw,calc(var(--room)*.155));}
+  .mi-stage .mi-intro .mi-build {margin-top:2svh;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mi-stage .mi-editorial-image {will-change:auto;}
 }

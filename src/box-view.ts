@@ -21,6 +21,7 @@ export function template() {
  <button class="mb-main mb-next">Continuar</button></div>
  <div class="mb-build">
  <div class="mb-art">
+ <div class="mb-sticky-count" aria-hidden="true"></div>
  <div class="mb-scene">
  <div class="mb-rotate">
  <div class="mb-tray"><div class="mb-grid"></div>

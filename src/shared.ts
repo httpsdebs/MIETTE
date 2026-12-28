@@ -60,7 +60,10 @@ export const asset = (name: string) =>
   globalThis.mietteAssets?.[name] ??
   (globalThis.document?.documentElement?.dataset.art ??
     import.meta.env.BASE_URL + 'art/') + name
-export const photo = (i: number) => asset(flavors[i].id + '.webp')
+export const photo = (i: number) =>
+  asset('editorial-' + flavors[i].id + '-whole.webp')
+export const editorialPhoto = (i: number) =>
+  asset('atelier-' + flavors[i].id + '.webp')
 export const reduced = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches
 export const emit = (type: string, detail?: unknown) =>

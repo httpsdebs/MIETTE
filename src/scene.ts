@@ -1,5 +1,5 @@
 import './scene.css'
-import { silk } from './silk'
+import { preparationMarkup, renderPreparation, preparationTimeline } from './preparation'
 import { asset, flavors, photo, emit, reduced } from './shared'
 
 type Pose = [number, number, number, number, number]
@@ -34,24 +34,6 @@ export function fragment(i: number, open: number, [x, y, d]: Pose): Pose {
     ease(age, 0.04, 0.43),
   ]
 }
-// Durante a troca de vista as duas cascas só aparecem dentro do contorno do doce.
-export function openingMask(p: number, [x, y, d]: Pose) {
-  const t = ease(p, 0.448, 0.54)
-  const angle = Math.PI / 15
-  const slope = Math.tan(angle)
-  const offset = (0.5 - 1.19 * ease(p, 0.446, 0.507)) * (84 / 170 + slope) * d
-  const seam = y + offset + slope * x
-  return {
-    x,
-    y,
-    rx: d * (0.485 + 0.25 * t),
-    ry: d * (0.145 + 0.49 * t),
-    seam,
-    slope,
-    stop: seam * Math.cos(angle),
-    softness: d * 0.065,
-  }
-}
 // Coordenadas no centro das peças. A unidade inicial é um pixel da prancha desktop.
 export function frame(
   p: number,
@@ -62,132 +44,90 @@ export function frame(
 ): Record<string, Pose> {
   const mobile = compact(w, h)
   const room = h - header
-  const { zoom, slide } = morning(p),
-    lift = ease(p, 0.19, 0.33),
+  const { zoom } = morning(p),
     approach = ease(p, 0.28, 0.48)
-  const fade = 1 - ease(p, 0.29, 0.44)
   const unit = mobile
     ? Math.min(w / 334, room / 618)
     : Math.min(room / 412, w / 685)
   const scale = unit * (1 + 0.23 * zoom)
   const cx = w * (mobile ? 0.5 : 0.65) - zoom * w * (mobile ? 0 : 0.07)
   const cy =
-    (mobile ? header + room * 0.554 : h - unit * 215) - zoom * room * 0.04
+    header + room * (mobile ? 0.53 : 0.405) - zoom * room * 0.04
   const x = mix(cx, w * (mobile ? 0.49 : 0.322), approach)
   const y =
     mix(cy, header + room * (mobile ? 0.535 : 0.5), approach) -
     Math.sin(approach * Math.PI) * room * 0.08
+  // Reserva espaço para o texto, o pedestal inteiro e o CTA em telas baixas.
+  const stackD = Math.min(126 * scale, room * (mobile ? 0.164 : 0.233) * (1 + 0.1 * zoom))
   const d = mix(
-    132 * scale,
-    Math.min(w * (mobile ? 0.65 : 0.305), room * (mobile ? 0.335 : 0.61)),
+    stackD,
+    Math.min(w * (mobile ? 0.78 : 0.34), room * (mobile ? 0.37 : 0.50)),
     approach,
   )
-  const reveal = ease(p, 0.441, 0.45)
+  const reveal = ease(p, 0.434, 0.47)
+  const separated = ease(open, 0, 0.24)
   const spring = Math.sin(open * Math.PI)
-  const release = ease(open, 0.13, 0.41)
-  const settle = 0.024 * Math.sin(12 * (open - 0.13)) * release * (1 - open)
-  const tension = 0.066 * Math.sin(Math.PI * ease(open, 0, 0.48))
   return {
-    base: [cx + 4 * scale, cy + 104 * scale, 328 * scale, 0, fade],
-    crown: [
-      cx - (5 + lift * 28) * scale,
-      cy - (86 + lift * 235) * scale,
-      134 * scale,
-      -14 * lift,
-      1 - ease(p, 0.23, 0.325),
-    ],
-    bow: [
-      cx - (mobile ? 192 : 264) * scale - slide * w * 0.72,
-      (mobile ? cy + 165 * unit : h - 51 * unit) +
-        Math.sin(slide * Math.PI) * unit * 25,
-      500 * unit,
-      -slide * 12,
-      1 - ease(p, 0.13, 0.3),
-    ],
-    heart: [x, y, d, 0, 1 - ease(p, 0.452, 0.509)],
+    // O doce individual só aparece ao deixar a preparação, evitando fantasmas
+    // sobre a foto editorial. A trajetória da descoberta continua intacta.
+    heart: [x, y, d, 0, ease(p,.402,.435) * (1 - reveal)],
+    assembled: [x, y, d, 0, reveal * (1 - separated)],
     lid: [
-      x - d * 0.035 * open,
-      y - d * (0.026 + 0.353 * open + 0.042 * spring),
+      x - d * 0.017 * open,
+      y - d * (0.174 + 0.34 * open + 0.012 * spring),
       d,
-      9 * (1 - open),
-      reveal,
+      -8 * open,
+      reveal * separated,
     ],
     foot: [
-      x - d * 0.07 * open,
-      y + d * (0.057 + 0.432 * open),
+      x + d * 0.014 * open,
+      y + d * (0.12 + 0.11 * open),
       d,
-      -24 * (1 - open),
-      reveal,
-    ],
-    cream: [
-      x + d * 0.048 * open,
-      y + d * (0.022 + 0.061 * open - tension + settle),
-      d * (0.59 + 0.36 * open),
-      -9 * (1 - open) + settle * 70,
-      reveal * ease(open, 0, 0.27),
+      1.1 * open,
+      reveal * separated,
     ],
   }
 }
+// A capa mantém o enquadramento original; o próximo plano entra inteiro,
+// com o deslocamento vertical da página, sem aumentar a foto.
+export function editorialOpening(raw: number, still = false) {
+  const p = still ? 0 : clamp(raw)
+  return {
+    alpha: p < .29 ? 1 : 0,
+    offset: -preparationTimeline(p).entrance * 100,
+  }
+}
 const path = (name: string) => asset('scene-' + name + '.webp')
-const image = (name: string, priority = 'low') =>
-  `<img alt="" draggable="false" class="mi-${name}" fetchpriority="${priority}" src="${path(name)}">`
+const image = (name: string, priority = 'low', src = path(name)) =>
+  `<img alt="" draggable="false" class="mi-${name}" fetchpriority="${priority}" src="${src}">`
 const button = '<button class="mi-build" type="button">Monte sua caixa</button>'
-// Curvas de cor para manter as altas luzes e a textura da amêndoa em cada sabor.
-const ramps = [
-  ['390c12', '83182b', 'c4504b', 'ed8b80', 'ffd0b6', 'fff8ed'],
-  [],
-  ['723205', 'b26a0a', 'e19b16', 'fac436', 'ffe594', 'fffbed'],
-  ['180a07', '39180d', '5a2919', '83482c', 'b87851', 'f4d6b4'],
-  ['29121e', '5a283a', '8f4e61', 'ba7a8d', 'e2acac', 'ffe8de'],
-  ['66320a', 'a6652c', 'cc8f53', 'e2b085', 'fbddb2', 'fffbec'],
-]
-const filters = ramps
-  .map((r, i) =>
-    r.length
-      ? '<filter id="mi-shade-' +
-        i +
-        '" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>' +
-        ['R', 'G', 'B']
-          .map(
-            (c, j) =>
-              '<feFunc' +
-              c +
-              ' type="table" tableValues="' +
-              r
-                .map((s) =>
-                  (parseInt(s.slice(j * 2, j * 2 + 2), 16) / 255).toFixed(3),
-                )
-                .join(' ') +
-              '"/>',
-          )
-          .join('') +
-        '</feComponentTransfer></filter>'
-      : '',
-  )
-  .join('')
-const parts = ['base', 'bow', 'heart', 'crown', 'cream', 'foot', 'lid']
+// Camadas individuais de cada sabor, sem depender de filtros SVG no WebKit.
+const flavorPath = (layer: string, index: number) =>
+  layer === 'crumb' || layer === 'chip'
+    ? path(layer + (index === 1 ? '' : '-' + flavors[index].id))
+    : asset((layer === 'assembled' ? 'editorial-' : 'atelier-') + flavors[index].id + '-' + (layer === 'assembled' ? 'whole' : layer) + '.webp')
+const macroPath = (index: number) => asset('atelier-' + flavors[index].id + '.webp')
+const movingFood = ['assembled','foot','lid']
+const foodLayers = [...movingFood,'crumb','chip']
+const parts = ['heart',...movingFood]
 export function initScene(root: HTMLElement) {
   root.innerHTML = `<div class="mi-stage">
- <svg aria-hidden="true" style="position:absolute" width="0" height="0"><defs>${filters}</defs></svg>
  <div class="mi-cover">
- <div class="mi-sun">${image('light', 'high')}</div>
- <div class="mi-table" style="background-image:url('${path('table')}')"></div>
- <div class="mi-curtain">${image('lace', 'high')}</div>
- <div class="mi-shadow"></div>
- ${image('base', 'high')}
- <div class="mi-bow"><img class="mi-silk" alt="" draggable="false" src="${path('bow')}"><canvas aria-hidden="true" width="500" height="122" hidden></canvas></div>
- ${image('heart', 'high')}${image('crown', 'high')}
+ <div class="mi-editorial">${image('editorial-image','high',asset('atelier-editorial.webp'))}</div>
+ <div class="mi-header-measure" aria-hidden="true"></div>
  <div class="mi-intro"><h1>Um pequeno<br>luxo para<br>todos os dias.</h1>${button}</div>
  </div>
+ ${preparationMarkup()}
  <div class="mi-garden" role="region" aria-label="Galeria de sabores">
  <div class="mi-bg">${image('light')}${image('jasmine')}${image('flower')}<div class="mi-accents"></div></div>
- <div class="mi-food">${parts
-   .slice(4)
-   .map((k) => image(k))
+ ${image('heart','low',flavorPath('assembled',1))}
+ <div class="mi-food"><div class="mi-food-ground"></div>${movingFood
+   .map((k) => image(k,'low',flavorPath(k,1)))
    .join('')}
- ${Array.from({ length: 30 }, (_, i) => image(i % 6 === 0 ? 'nut' : i % 5 === 0 ? 'chip' : 'crumb')).join('')}</div>
+ ${Array.from({ length: 18 }, (_, i) => image(i % 6 === 0 ? 'nut' : i % 5 === 0 ? 'chip' : 'crumb')).join('')}</div>
+ <div class="mi-macro"><img class="mi-macro-image" alt="" draggable="false" fetchpriority="low" src="${macroPath(1)}"></div>
  <div class="mi-controls">
- <div class="mi-title"><h2 aria-live="polite"></h2>${button}</div>
+ <div class="mi-title"><h2 aria-live="polite"></h2><p class="mi-tasting"></p>${button}</div>
  ${['anterior', 'seguinte'].map((name) => `<button type="button" class="mi-arrow" aria-label="Sabor ${name}"><svg viewBox="0 0 20 26" width="18" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2 5 13 15 24"/></svg></button>`).join('')}
  <div class="mi-strip">${flavors.map((f, i) => `<button type="button" aria-label="${f.name}"><img alt="" loading="lazy" src="${photo(i)}"></button>`).join('')}</div>
  </div></div></div>`
@@ -203,7 +143,7 @@ export function initScene(root: HTMLElement) {
   const pieces = Object.fromEntries(parts.map((k) => [k, get(k)]))
   const crumbs = Array.from(
     get('food').querySelectorAll<HTMLElement>('img'),
-  ).slice(3)
+  ).slice(movingFood.length)
   const toggles = Array.from(get('strip').querySelectorAll('button'))
   const title = get('title').querySelector('h2')!
   let current = 1,
@@ -214,7 +154,6 @@ export function initScene(root: HTMLElement) {
     progress = 0,
     theme = false
   const lean = navigator.hardwareConcurrency <= 4
-  const ribbon = silk(root, lean)
   let w = 0,
     h = 0,
     header = 0,
@@ -227,22 +166,21 @@ export function initScene(root: HTMLElement) {
     const f = flavors[index]
     const [first, ...rest] = f.title.split(' ')
     title.innerHTML = first + '<br>' + rest.join(' ')
+    get('tasting').textContent = f.text
+    const macro = get('macro-image')
+    const macroFile = macroPath(index)
+    if (macro.getAttribute('src') !== macroFile) macro.setAttribute('src', macroFile)
     get('garden').dataset.taste = f.id
     get('garden').style.setProperty('--wash', f.light)
     get('garden').style.setProperty(
       '--ink',
       index === 1 ? 'var(--green)' : 'var(--ganache)',
     )
-    get('food').style.filter =
-      index === 1 ? 'none' : 'url(#mi-shade-' + index + ')'
-    pieces.cream.style.filter = [
-      'saturate(1.35) brightness(.84)',
-      'none',
-      'brightness(1.13)',
-      'brightness(.71)',
-      'brightness(.77)',
-      'brightness(1.15)',
-    ][index]
+    for (const layer of movingFood) {
+      const file = flavorPath(layer, index)
+      if (pieces[layer].getAttribute('src') !== file)
+        pieces[layer].setAttribute('src', file)
+    }
     const decorations = [
       ['berry'],
       [],
@@ -255,11 +193,14 @@ export function initScene(root: HTMLElement) {
       .map((name) => image(name))
       .join('')
     const accent = ['berry', 'nut', 'zest', 'cacao', 'blue', 'chip'][index]
-    for (let j = 0; j < crumbs.length; j += 6) {
-      const file = path(accent)
-      if (crumbs[j].getAttribute('src') !== file)
-        crumbs[j].setAttribute('src', file)
-    }
+    crumbs.forEach((crumb, j) => {
+      // Ingredientes inteiros mantêm sua cor própria; farelos e lascas
+      // acompanham a cor do doce, inclusive sem suporte a filtros CSS.
+      const file = j % 6 === 0
+        ? (index === 5 ? flavorPath('chip', index) : path(accent))
+        : flavorPath(j % 5 === 0 ? 'chip' : 'crumb', index)
+      if (crumb.getAttribute('src') !== file) crumb.setAttribute('src', file)
+    })
     toggles.forEach((button, i) =>
       button.setAttribute('aria-pressed', String(index === i)),
     )
@@ -283,7 +224,7 @@ export function initScene(root: HTMLElement) {
     still = reduced()
     w = stage.clientWidth
     h = get('cover').clientHeight
-    header = parseFloat(getComputedStyle(get('shadow')).top) || 66
+    header = parseFloat(getComputedStyle(get('header-measure')).top) || 66
     distance = Math.max(1, root.offsetHeight - h)
     stage.classList.toggle('mi-small', compact(w, h))
     stage.style.setProperty('--room', h - header + 'px')
@@ -297,7 +238,9 @@ export function initScene(root: HTMLElement) {
   function render(now: number) {
     raf = 0
     const rect = root.getBoundingClientRect()
-    progress = still ? 1 : clamp(-rect.top / distance)
+    const raw = still ? 1 : clamp(-rect.top / distance)
+    const story = renderPreparation(get('prep'),raw,still)
+    progress = still ? 1 : story
     if (progress < 0.745 && (current !== 1 || start)) {
       goal = 1
       start = 0
@@ -315,9 +258,13 @@ export function initScene(root: HTMLElement) {
       }
     }
     const p = progress,
-      garden = ease(p, 0.12, 0.4)
-    const { zoom, slide, gather } = morning(still ? 0 : p)
-    ribbon(visible && !still && p < 0.3, slide)
+      garden = still ? 1 : ease(p, .38, .435)
+    const opening = editorialOpening(raw, still)
+    const cover = get('cover')
+    cover.style.opacity = String(opening.alpha)
+    cover.style.transform = `translate3d(0,${opening.offset}%,0)`
+    cover.inert = !still && raw > .255
+    get('editorial-image').style.transform = 'none'
     const headerGreen =
       current === 1 &&
       (still ? rect.top + h < header : p > 0.335 && rect.bottom > header)
@@ -327,78 +274,53 @@ export function initScene(root: HTMLElement) {
     }
     const open = ease(p, 0.45, 0.75) * openness
     const poses = frame(p, w, h, header, open)
-    if (still) {
-      const tower = frame(0, w, h, header)
-      for (const key of parts.slice(0, 4)) poses[key] = tower[key]
-    }
     for (const key of parts) pose(pieces[key], poses[key])
+    const [footX,footY,footW,,footOpacity] = poses.foot
+    pose(get('food-ground'),[footX + footW*.035,footY+footW*.329,footW*.87,0,footOpacity*.82])
     // Reduz o contraste no instante em que as duas cascas se fecham.
-    get('food').style.opacity = String(start ? 0.72 + 0.28 * openness : 1)
-    // O detalhe lateral se dissolve em faixa sobre os pés já separados.
-    const edge = ease(p, 0.446, 0.507)
-    const mask = openingMask(p, poses.heart)
-    get('food').style.clipPath =
-      p < 0.54
-        ? 'ellipse(' +
-          mask.rx +
-          'px ' +
-          mask.ry +
-          'px at ' +
-          mask.x +
-          'px ' +
-          mask.y +
-          'px)'
-        : 'none'
-    get('food').style.maskImage =
-      p >= 0.441 && p < 0.507
-        ? 'linear-gradient(168deg,transparent ' +
-          (mask.stop - mask.softness) +
-          'px,#000 ' +
-          mask.stop +
-          'px)'
-        : ''
-    if (!still && edge > 0 && edge < 1) {
-      pieces.heart.style.opacity = '1'
-      pieces.heart.style.maskImage = `linear-gradient(168deg,#000 ${100 - edge * 119}%,transparent ${119 - edge * 119}%)`
-    } else pieces.heart.style.maskImage = ''
+    // Fotografia final: uma tomada macro completa, não camadas de ingredientes.
+    // O corte é após a abertura, e volta ao movimento quando se troca de sabor.
+    const macro = still ? 1 : ease(p, 0.755, 0.91) * ease(openness, 0.76, 1)
+    get('macro').style.opacity = String(macro)
+    get('macro-image').style.transform = `scale(${1.025 + (1-macro)*0.045})`
+    get('food').style.opacity = String((start ? 0.72 + 0.28 * openness : 1) * (1-macro))
+    // A vista montada usa a fotografia própria do pistache da coleção.
+    // A troca para as peças reais não precisa de máscara que corte o alimento.
     crumbs.forEach((el, i) => {
-      if (lean && i >= 15) {
+      if (i >= (lean ? 5 : 8)) {
         el.hidden = true
         return
       }
-      pose(el, fragment(i, open, poses.heart))
+      const crumb = fragment(i, open, poses.heart)
+      crumb[2] *= 0.38
+      crumb[4] *= 0.62
+      pose(el, crumb)
     })
     title.style.opacity = String(0.14 + 0.86 * ease(openness, 0, 0.75))
     title.style.transform = 'translateY(' + (1 - openness) * 8 + 'px)'
     get('accents').style.opacity = String(ease(openness, 0, 0.65))
     get('bg').style.opacity = String(garden)
-    get('bg').style.clipPath =
-      still || lean || p >= 0.4
-        ? 'none'
-        : `ellipse(${garden * 160}% ${garden * 134}% at 3% 103%)`
-    intro.style.opacity = String(still ? 1 : 1 - ease(p, 0, 0.19))
-    intro.style.transform = `translateY(${still ? 0 : -ease(p, 0, 0.2) * 34}px)`
-    intro.inert = !still && p > 0.17
+    get('bg').style.clipPath = 'none'
+    intro.style.opacity = '1'
+    intro.style.transform = 'none'
+    intro.inert = !still && raw > .255
     controls.style.opacity = String(ease(p, 0.735, 0.895))
     controls.inert = p < 0.8
-    get('shadow').style.opacity = String(
-      still ? 0 : Math.sin(Math.PI * ease(p, 0, 0.33)) * 0.36,
-    )
-    get('shadow').style.transform =
-      'translateX(' +
-      (-47 + gather * 108) +
-      'vw) rotate(' +
-      (-16 + gather * 21) +
-      'deg)'
-    const curtain = get('curtain')
-    curtain.style.transform = `rotate(${Math.sin(slide * Math.PI) * 0.8}deg) translateX(${slide * 8}px)`
-    get('sun').style.transform =
-      `translate3d(${-zoom * 8}px,${slide * 5}px,0) scale(${1 + zoom * 0.035})`
-    get('cover').style.setProperty(
-      '--silk-lift',
-      `${Math.sin(slide * Math.PI) * 5}px`,
-    )
-    get('cover').style.setProperty('--gather', String(gather))
+  }
+  // Pré-carregar a pequena coleção de camadas para a troca no instante
+  // em que a casquinha fecha. O HTML independente já contém todos os bytes.
+  if (typeof Image !== 'undefined') {
+    for (let i = 0; i < flavors.length; i++) {
+      if (i === 1) continue
+      const macro = new Image()
+      macro.fetchPriority = 'low'
+      macro.src = macroPath(i)
+      for (const layer of foodLayers) {
+        const img = new Image()
+        img.fetchPriority = 'low'
+        img.src = flavorPath(layer, i)
+      }
+    }
   }
   flavor(1)
   const ac = new AbortController(),
@@ -421,7 +343,7 @@ export function initScene(root: HTMLElement) {
         top:
           window.scrollY +
           root.getBoundingClientRect().top +
-          (still ? h : distance),
+          (still ? h + get('prep').clientHeight : distance),
         behavior: 'instant',
       })
       visible = true
@@ -485,7 +407,6 @@ export function initScene(root: HTMLElement) {
     stage.classList.toggle('mi-paused', !visible || lean)
     if (visible) schedule()
     else {
-      ribbon(false)
       if (theme) {
         theme = false
         emit('theme', false)
@@ -508,7 +429,6 @@ export function initScene(root: HTMLElement) {
   render(performance.now())
   return () => {
     ac.abort()
-    ribbon(false)
     resize.disconnect()
     observer.disconnect()
     cancelAnimationFrame(raf)

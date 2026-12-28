@@ -2,7 +2,7 @@ import './tokens.css'
 import './style.css'
 import { initBox } from './box'
 import { initScene } from './scene'
-import { emit, flavors, photo } from './shared'
+import { emit, flavors, photo, editorialPhoto } from './shared'
 
 const q = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!
@@ -64,7 +64,7 @@ function show(i: number) {
   const f = flavors[i]
   title.textContent = f.name
   q('#detail .description').textContent = f.text
-  q<HTMLImageElement>('#detail img').src = photo(i)
+  q<HTMLImageElement>('#detail img').src = editorialPhoto(i)
   detail.style.setProperty('--taste', f.light)
   detail.showModal()
 }
@@ -98,7 +98,7 @@ window.addEventListener('scroll', theme, { passive: true })
 window.addEventListener('resize', theme)
 theme()
 const bite = q('#bite')
-const hero = ['crown', 'heart', 'base'].map((id) =>
+const hero = ['editorial-image'].map((id) =>
   q<HTMLImageElement>('.mi-' + id),
 )
 let completed = 0

@@ -53,7 +53,7 @@ try {
       assert.equal(page.url(), url)
       console.log('HTTP', result.status(), page.url(), width, height)
     }
-    await page.waitForSelector('.mi-crown')
+    await page.waitForSelector('.mi-editorial-image')
     await page.evaluate(() =>
       Promise.all(
         Array.from(document.querySelectorAll('.mi-cover img'), (img) =>

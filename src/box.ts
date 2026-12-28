@@ -117,6 +117,7 @@ export function initBox(root: HTMLElement) {
       )
     })
     q('.mb-count').textContent = count + ' de ' + n + ' · ' + money(prices[n])
+    q('.mb-sticky-count').textContent = q('.mb-count').textContent
     q('.mb-progress').innerHTML = box.slots
       .map((_, i) => `<i class="${i < count ? 'filled' : ''}"></i>`)
       .join('')

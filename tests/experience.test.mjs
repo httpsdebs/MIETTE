@@ -12,7 +12,7 @@ for (const [w, h] of [
   test('Rolagem reversível, salto, teclado e troca rápida • ' + w, () => {
     const { ctx, document, click, q, seek, tick } = simulate({ w, h })
     const pose = () =>
-      ['heart', 'foot', 'lid', 'cream', 'bow', 'crown', 'base'].map((k) => {
+      ['heart', 'foot', 'lid', 'editorial-image', 'cover', 'intro'].map((k) => {
         const { transform, opacity } = q('.mi-' + k).style
         return opacity === '0' ? 'hidden' : transform + ' ' + opacity
       })
@@ -51,7 +51,8 @@ for (const [w, h] of [
 test('Composição reduzida e catálogo com adição direta', () => {
   const { q, click } = simulate({ reduced: true })
   assert(!q('.mi-controls').inert && !q('.mi-intro').inert)
-  assert.equal(q('.mi-heart').style.opacity, '1')
+  assert.equal(q('.mi-cover').style.opacity, '1')
+  assert.equal(q('.mi-heart').style.opacity, '0')
   assert.equal(q('.mi-lid').style.opacity, '1')
   click('[data-flavor="chocolate"]')
   assert(q('#detail').open)
@@ -123,30 +124,126 @@ test('Percurso automático do arquivo independente até Jardin', async () => {
   assert.equal(document.querySelectorAll('.mb-progress .filled').length, 6)
   assert.match(start.textContent, /Reiniciar/)
 })
-test('Cetim com nó fixo, ponta ondulante e pausa no jardim', () => {
-  const samples = []
-  const canvas = {
-    clearRect() {
-      samples.length = 0
-    },
-    drawImage(...args) {
-      samples.push(args[6])
-    },
-  }
-  const { q, tick, seek } = simulate({ canvas })
-  const silk = q('.mi-silk')
-  silk.complete = true
-  silk.naturalWidth = 500
-  tick(40)
-  const edge = samples[0]
-  assert.equal(samples.length, 250)
-  assert.equal(samples[220], 8)
-  tick(50)
-  assert.notEqual(samples[0], edge)
-  assert.equal(samples[220], 8)
+test('Editorial: foto fixa, sem deformação autônoma do cetim ou dos poros', () => {
+  const {q,tick,seek}=simulate()
+  seek(.12)
+  const img=q('.mi-editorial-image')
+  const first=img.style.transform
+  const src=img.getAttribute('src')
+  tick(1400)
+  assert.equal(img.style.transform,first)
+  assert.equal(img.getAttribute('src'),src)
+  seek(.21)
+  assert.equal(img.style.transform,first)
+  assert.notEqual(q('.mi-prep').style.transform,'translate3d(0,100%,0)')
+  seek(.12)
+  assert.equal(img.style.transform,first)
+})
+
+test('Cada sabor usa suas próprias camadas de casca e recheio, sem filtro SVG', () => {
+  const { ctx, q, document, seek, tick } = simulate({ w: 390, h: 844 })
   seek(1)
-  samples.length = 0
-  tick(50)
-  assert.equal(samples.length, 0)
-  assert.equal(silk.style.visibility, '')
+  const names = ['framboesa', 'pistache', 'limao', 'chocolate', 'mirtilo', 'baunilha']
+  const seen = new Set()
+  const toggles = document.querySelectorAll('.mi-strip button')
+  for (let i = 0; i < names.length; i++) {
+    toggles[i].click()
+    tick(620)
+    assert.equal(q('.mi-garden').dataset.taste, names[i])
+    for (const layer of ['lid', 'foot', 'assembled']) {
+      const file = (layer === 'assembled' ? 'editorial-' : 'atelier-') + names[i] + '-' + (layer === 'assembled' ? 'whole' : layer) + '.webp'
+      assert.ok(ctx.mietteAssets[file], file)
+      assert.equal(q('.mi-' + layer).getAttribute('src'), ctx.mietteAssets[file])
+      if (layer === 'lid') seen.add(ctx.mietteAssets[file])
+    }
+    assert.ok(!q('.mi-food').style.filter)
+  }
+  assert.equal(seen.size, 6)
+  seek(0)
+  assert.equal(q('.mi-garden').dataset.taste, 'pistache')
+  assert.equal(q('.mi-lid').getAttribute('src'), ctx.mietteAssets['atelier-pistache-lid.webp'])
+})
+
+test('Tomada macro corresponde ao sabor e retorna sem perder a abertura', () => {
+  const { ctx, q, document, seek, tick } = simulate({ w:390, h:844 })
+  seek(0)
+  assert.equal(q('.mi-macro').style.opacity,'0')
+  seek(.70)
+  assert.equal(q('.mi-macro').style.opacity,'0')
+  assert(Number(q('.mi-food').style.opacity) > .9)
+  seek(1)
+  const names = ['framboesa','pistache','limao','chocolate','mirtilo','baunilha']
+  for(let i=0;i<names.length;i++){
+    document.querySelectorAll('.mi-strip button')[i].click()
+    tick(620)
+    assert.equal(q('.mi-macro-image').getAttribute('src'),ctx.mietteAssets['atelier-'+names[i]+'.webp'])
+    assert.equal(q('.mi-macro').style.opacity,'1')
+  }
+  seek(.55)
+  assert.equal(q('.mi-macro').style.opacity,'0')
+  assert.equal(q('.mi-garden').dataset.taste,'pistache')
+  seek(1)
+  assert.equal(q('.mi-macro-image').getAttribute('src'),ctx.mietteAssets['atelier-pistache.webp'])
+  const staticView=simulate({reduced:true})
+  assert.equal(staticView.q('.mi-macro').style.opacity,'1')
+})
+
+test('Preparação: base fixa, máscara da área ativa, quadros reversíveis e parada estática', () => {
+  const {ctx,q,seek}=simulate({w:390,h:844})
+  const base=q('.mi-prep-base').getAttribute('src')
+  assert.equal(base,ctx.mietteAssets['patisserie-00.webp'])
+  const order=[.15,.29,.31,.36,.42,.48,.54,.62,1]
+  const seen=order.map(p=>{
+    seek(p)
+    assert.equal(q('.mi-prep-base').getAttribute('src'),base)
+    const n=Number(q('.mi-prep').dataset.frame)
+    assert.equal(n,Math.round(Math.max(0,Math.min(1,(p-.30)/.23))*11))
+    const parts=q('.mi-prep').querySelectorAll('.mi-prep-part')
+    assert(parts.every(part=>part.style.opacity===(part.dataset.frame===String(n)?'1':'0')))
+    return n
+  })
+  for(let i=order.length-1;i>=0;i--){
+    seek(order[i])
+    assert.equal(Number(q('.mi-prep').dataset.frame),seen[i])
+  }
+  seek(.41);assert.equal(q('.mi-prep').style.opacity,'1')
+  seek(1);assert.equal(q('.mi-prep').style.opacity,'0')
+  const reduced=simulate({reduced:true})
+  assert.equal(reduced.q('.mi-prep').dataset.frame,'11')
+  assert.equal(reduced.q('.mi-prep').style.opacity,'1')
+})
+
+test('Editorial: enquadramento invariável, entrada vertical do próximo plano e retorno', () => {
+  for (const [w,h] of [[320,568],[390,844],[430,932],[768,1024],[1440,900],[844,390]]) {
+    const {ctx,q,seek}=simulate({w,h})
+    const photo=q('.mi-editorial-image')
+    const image=photo.getAttribute('src')
+    assert.equal(image,ctx.mietteAssets['atelier-editorial.webp'])
+    seek(0)
+    const first=photo.style.transform
+    assert.equal(q('.mi-cover').style.opacity,'1')
+    assert.equal(q('.mi-heart').style.opacity,'0')
+    assert.equal(first,'none')
+    let previous=100
+    for(const at of [.05,.12,.18,.24,.267]){
+      seek(at)
+      assert(photo.getAttribute('src')===image)
+      assert.equal(photo.style.transform,first)
+      const offset=Number(q('.mi-prep').style.transform.match(/translate3d\(0,([-.\d]+)%,0\)/)[1])
+      assert(offset<=previous)
+      const coverOffset=Number(q('.mi-cover').style.transform.match(/translate3d\(0,([-.\d]+)%,0\)/)[1])
+      assert(Math.abs(offset-coverOffset-100)<.001,'Os capítulos deslizam juntos, sem sobrepor a imagem')
+      previous=offset
+    }
+    assert(previous<10)
+    seek(.29)
+    assert.equal(q('.mi-cover').style.opacity,'0')
+    assert.equal(q('.mi-prep').style.opacity,'1')
+    assert.equal(q('.mi-prep').style.transform,'translate3d(0,0%,0)')
+    seek(.42)
+    assert.equal(q('.mi-heart').style.opacity,'0')
+    seek(0)
+    assert.equal(photo.style.transform,first)
+    assert.equal(q('.mi-cover').style.opacity,'1')
+  }
 })

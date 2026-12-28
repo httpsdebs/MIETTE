@@ -35,27 +35,44 @@ export function travel(i: number, from: DOMRect, to: HTMLElement) {
   })
   const move = (x: number, y: number, s: number) =>
     `translate(${x}px,${y}px) scale(${s})`
-  const reveal = to.closest('[data-slot]')
-  if (reveal) to.style.opacity = '0'
-  const flight = img.animate(
-    [
-      { transform: move(0, 0, 1) },
-      {
-        transform: move(dx * 0.52, dy * 0.5 - 46, (1 + scale) * 0.59),
-        offset: 0.5,
-      },
-      { transform: move(dx, dy, scale * 0.96), offset: 0.9 },
-      { transform: move(dx, dy, scale) },
-    ],
-    { duration: 420, easing: 'ease-in-out' },
-  )
-  const stop = () => {
+  // The real slot is already committed. Never hide it to play a cosmetic flight:
+  // a cancelled touch gesture, backgrounded tab or unsupported animation must
+  // not make the selected item disappear.
+  if (typeof img.animate !== 'function') {
     img.remove()
-    if (reveal) to.style.opacity = ''
+    return
+  }
+  let flight: Animation
+  try {
+    flight = img.animate(
+      [
+        { transform: move(0, 0, 1), opacity: 1 },
+        {
+          transform: move(dx * 0.52, dy * 0.5 - 46, (1 + scale) * 0.59),
+          offset: 0.5,
+          opacity: 1,
+        },
+        { transform: move(dx, dy, scale * 0.96), opacity: 0.75, offset: 0.9 },
+        { transform: move(dx, dy, scale), opacity: 0 },
+      ],
+      { duration: 420, easing: 'ease-in-out' },
+    )
+  } catch {
+    img.remove()
+    return
+  }
+  const timeout = window.setTimeout(stop, 650)
+  function stop() {
+    img.remove()
+    window.clearTimeout(timeout)
     window.removeEventListener('scroll', cancel)
   }
   function cancel() {
-    flight.cancel()
+    try {
+      flight.cancel()
+    } finally {
+      stop()
+    }
   }
   window.addEventListener('scroll', cancel, { once: true })
   flight.onfinish = flight.oncancel = stop
@@ -151,6 +168,7 @@ export function mechanism(scene: HTMLElement) {
   const cord = scene.querySelector<SVGPathElement>('.mb-cord path')!
   return (close: boolean, jardin: boolean, replay = false) => {
     cancelAnimationFrame(frame)
+    scene.dataset.open = 'false'
     const start = replay ? 0.58 : progress
     const end = close ? 1 : 0
     const duration = reduced() ? 0 : Math.abs(end - start) * 1250
@@ -193,6 +211,7 @@ export function mechanism(scene: HTMLElement) {
         -10 * a.card +
         'deg)'
       if (p < 1) frame = requestAnimationFrame(draw)
+      else scene.dataset.open = String(!close)
     }
     draw(then)
   }

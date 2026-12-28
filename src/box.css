@@ -197,6 +197,9 @@
     0 1cqw 2cqw #3b190c53;
 }
 .mb-grid {
+  position: relative;
+  isolation: isolate;
+  transform-style: flat;
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   background: var(--lining);
@@ -221,6 +224,8 @@
 #caixa [data-slot]:before {
   content: '';
   position: absolute;
+  z-index: 0;
+  pointer-events: none;
   inset: 3%;
   border-radius: 45%;
   background:
@@ -240,6 +245,8 @@
 }
 .mb-grid img {
   position: absolute;
+  z-index: 1;
+  visibility: visible;
   inset: -3%;
   width: 106%;
   height: 106%;
@@ -449,6 +456,9 @@
 .mb-panel {
   padding: 32px 4vw;
   align-self: center;
+}
+.mb-sticky-count {
+  display: none;
 }
 #caixa .mb-panel h2 {
   font-size: clamp(40px, 4.7vw, 73px);
@@ -824,8 +834,104 @@
   -webkit-user-drag: none;
 }
 [data-slot].mb-lifting img {
-  visibility: hidden;
+  opacity: 0.65;
 }
 .mb-scene.mb-grabbing {
   cursor: grabbing;
+}
+
+/* The open tray is an ordinary, isolated 2D stacking context. The lid,
+   drawer and rotation keep their original 3D mechanism during transitions.
+   The settled mobile transform matches the working enlarged-grade path. */
+@media (max-width: 860px) {
+  .mb-build:not(.mb-closed) {
+    --mb-stage: clamp(210px, 39svh, 350px);
+  }
+  .mb-build:not(.mb-closed) > .mb-art {
+    position: sticky;
+    top: var(--header);
+    z-index: 8;
+    height: var(--mb-stage);
+    padding: 30px 0 50px;
+    box-shadow: 0 3px 12px #5b2e211d;
+  }
+  .mb-build:not(.mb-closed) .mb-art .mb-scene {
+    position: relative;
+    top: 12px;
+    width: min(78vw, 410px, calc((var(--mb-stage) - 68px) * 1.1));
+    margin: auto;
+  }
+  .mb-build.mb-jardin:not(.mb-closed) .mb-art .mb-scene {
+    width: min(76vw, 410px, calc((var(--mb-stage) - 68px) * 0.8));
+    top: calc((var(--mb-stage) - 68px) * 0.24);
+  }
+  .mb-build:not(.mb-closed) .mb-art .mb-scene[data-open='true'] .mb-rotate,
+  .mb-build:not(.mb-closed) .mb-art .mb-scene[data-open='true'] .mb-tray {
+    transform: none !important;
+  }
+  /* WebKit may cull filtered images inside nested preserve-3d layers.
+     The wrappers retain their recessed shadow; the food itself is unfiltered. */
+  .mb-art .mb-grid img {
+    filter: none;
+  }
+  .mb-build:not(.mb-closed) .mb-sticky-count {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 96%;
+    width: max-content;
+    padding: 4px 13px;
+    border-radius: 18px;
+    color: var(--ganache);
+    background: #fff8eef5;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .mb-build:not(.mb-closed) .mb-count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mb-build:not(.mb-closed) .mb-actions {
+    z-index: 3;
+  }
+  .mb-build:not(.mb-closed) :is(.mb-form, .mb-bottom) :is(button, summary, textarea) {
+    scroll-margin-top: calc(var(--mb-stage) + 12px);
+  }
+}
+
+/* In a short landscape viewport, leave a full column for the flavor list. */
+@media (max-width: 860px) and (max-height: 480px) and (orientation: landscape) {
+  .mb-build:not(.mb-closed) {
+    --mb-stage: calc(100svh - var(--header));
+    grid-template-columns: 48% 52%;
+    padding: 0;
+  }
+  .mb-build:not(.mb-closed) .mb-panel {
+    display: block;
+    padding: 16px 14px;
+    align-self: start;
+  }
+  #caixa .mb-build:not(.mb-closed) .mb-panel h2 {
+    font-size: 36px;
+  }
+  .mb-build:not(.mb-closed) .mb-count {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .mb-build:not(.mb-closed) .mb-sticky-count {
+    display: none;
+  }
+  .mb-build:not(.mb-closed) :is(.mb-form, .mb-bottom) :is(button, summary, textarea) {
+    scroll-margin-top: 12px;
+  }
 }

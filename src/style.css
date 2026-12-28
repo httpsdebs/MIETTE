@@ -304,11 +304,16 @@ dialog::backdrop {
 }
 .detail-image {
   position: relative;
-  max-width: min(190px, 32svh);
+  max-width: min(360px, 68vw);
   margin: auto;
 }
 .detail-image::before {
-  bottom: 2%;
+  display: none;
+}
+.detail-image img {
+  width: 100%;
+  border-radius: 3px;
+  filter: none;
 }
 #detail h2 {
   font: italic 500 clamp(37px, 5vw, 55px)/1 var(--serif);
